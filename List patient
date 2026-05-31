@@ -1,0 +1,326 @@
+import React, { useState } from 'react';
+import { 
+  Search, 
+  User, 
+  ArrowLeft, 
+  Activity, 
+  Pill, 
+  ClipboardList, 
+  History, 
+  Droplet,
+  HeartPulse
+} from 'lucide-react';
+
+// ข้อมูลจำลองที่สกัดมาจาก Google Sheets ที่ให้มา
+const patientsData = [
+  {
+    id: "1",
+    name: "พภ. อภิศักดิ์ คุ้มไพรี (ถิรปัญโญ)",
+    hn: "109561",
+    age: 56,
+    type: "Geriatric care",
+    status: "Active",
+    diagnoses: ["BPH", "Hypertension", "Dyslipidemia", "Emery-Dreifuss muscular dystrophy", "NICM with ADHF S/P CRT-D", "Inflammatory bowel disease", "Acute SDH"],
+    medications: ["Alfuzosin 1*1 po pc", "ASA (81) 1 tab po pc", "Atorvastatin (40) 1 tab po hs", "Carvedilol (12.5) 1x2 po pc", "Losartan(50) 1x2 po pc", "Finasteride(5) 1 tab po pc"],
+    labs: {"FBS": "94", "HbA1C": "5.8", "Cholesterol": "213", "Triglyceride": "385", "HDL": "55", "LDL": "119", "Scr": "0.17", "GFR": "188.74"},
+    history: "16/2/69: ขาบวมสองข้าง ไม่กินยา diazepam tolperisone dimen NaCl"
+  },
+  {
+    id: "2",
+    name: "พภ. เสน่ห์ สกุลสมบัติ",
+    hn: "108329",
+    age: 69,
+    type: "Geriatric care",
+    status: "Active",
+    diagnoses: ["Hypertension", "Diabetes mellitus", "Demantia"],
+    medications: ["Losartan(50) 1x2 po pc", "Amlodipine(10) 1x1 po pc", "HCTZ (25) 1x1 po pc"],
+    labs: {"FBS": "90, 104", "HbA1C": "5.5", "Cholesterol": "149, 143", "Triglyceride": "73, 92", "HDL": "54, 70", "LDL": "83, 68", "Scr": "1.14, 1.12", "GFR": "65.25, 65.73"},
+    history: "23/4/69: อยากลุกเดิน ปรับยาความดัน ยานวด | 28/5/69: ไม่กินยา ทิ้งยา ให้กินยาเดิมก่อน ขอให้คนดูแลป้อนยา"
+  },
+  {
+    id: "3",
+    name: "พภ.พิทักษ์ ฉิมนอก",
+    hn: "106922",
+    age: 56,
+    type: "Long term care",
+    status: "Active",
+    diagnoses: ["Old CVA", "Epilepsy", "Hypertension", "Diabetes mellitus", "Dyslipidemia", "Chronic eczema"],
+    medications: ["Atorvastatin(40) 1x1 po hs", "Phenyltoin(100) 1x3 po pc", "Enalapril(20) 1x2 po pc", "Vitamin B 1x2 po pc", "ASA(81) 1x1 po pc", "Hydralazine(25) 2x4 po pc"],
+    labs: {"FBS": "265, 79, 76", "HbA1C": "6", "Cholesterol": "140, 130, 140", "Triglyceride": "180, 90, 118", "HDL": "38, 40, 40", "LDL": "80, 76, 85", "Scr": "0.7, 0.68, 0.74", "GFR": "106.24, 107.51, 102.39"},
+    history: "9/3/69: PROM to AAROM | 27/8/67: Cardiac arrest due to hypoxia, FB(ลูกชิ้น) airway obstruction"
+  },
+  {
+    id: "4",
+    name: "พภ. สุภาพ จันทร์เพ็ญ",
+    hn: "106857",
+    age: 49,
+    type: "ไม่ระบุ",
+    status: "Active",
+    diagnoses: ["SAH c HT emergency", "Urinary retention, BPH", "Hypertension", "Diabetes mellitus", "Old CVA, left hemiparesis"],
+    medications: ["Haloperidol(0.5) 1x1 po hs", "ASA(81) 1x1 po pc", "Atorvastatin(40) 1x1 po hs"],
+    labs: {"FBS": "92, 68", "HbA1C": "6.1, 5.8", "Cholesterol": "144, 107", "Triglyceride": "102, 82", "HDL": "43, 39", "LDL": "93, 58", "Scr": "0.97, 1.05", "GFR": "90.65, 81.79"},
+    history: "13/1/67: UTI + sepsis | 28/5/69: ไม่ค่อยกินยา Losartan 50 1 tab po pc"
+  },
+  {
+    id: "5",
+    name: "พภ. เฉื่อย รัตนจันทร์",
+    hn: "107579",
+    age: 87,
+    type: "Geriatric care",
+    status: "Active",
+    diagnoses: ["Inguinal hernia", "Influenza A infection"],
+    medications: ["Ena 5 1*2 po pc"],
+    labs: {"FBS": "86", "Cholesterol": "174", "Triglyceride": "76", "HDL": "45", "LDL": "124", "Scr": "1.22", "GFR": "52.24"},
+    history: "11/6/67: Inguinal hernia แพทย์พิจารณาไม่ผ่าตัด | 28/5/69: PROM to AAROM"
+  },
+  {
+    id: "6",
+    name: "พภ.รณฤทธิ์ พงษ์งาม",
+    hn: "110498",
+    age: 66,
+    type: "Long term care",
+    status: "Active",
+    diagnoses: ["Cervival spine myelopathy C3-C4", "compression Fx T9", "paraplegia", "neurogenic bladder", "Penile ulcer"],
+    medications: ["มะขามแขก", "Lactuloss", "Calcium", "Unison", "Losartan"],
+    labs: {"FBS": "77", "Cholesterol": "164", "Triglyceride": "113", "HDL": "41", "LDL": "112", "Scr": "1.01", "GFR": "77.15"},
+    history: "23/4/69: แขนขาสองข้างอ่อนแรง ลุกไม่ได้ | 28/5/69: ผื่นตามตัว แดงๆ ไม่มีไข้ คัน ปัสสาวะเล็ดไหลตลอด มีแผลที่อวัยวะเพศ"
+  },
+  {
+    id: "7",
+    name: "พภ. มหัทธน แก้วทับ",
+    hn: "36180",
+    age: 62,
+    type: "IMC",
+    status: "Active",
+    diagnoses: ["Ischemic stroke", "Hypertension", "Dyslipidemia"],
+    medications: ["Atorvastatin(40) 1x1 po hs", "ASA (81) 1x1 po pc", "Doxazosin (2) 1x1 po hs", "Amlodipine (10) 1x1 po pc", "Hydralazine (25) 2x2 po pc", "Enalapril (20) 1x2 po pc"],
+    labs: {"FBS": "99, 111", "Cholesterol": "191, 175", "Triglyceride": "142, 198", "HDL": "44, 34", "LDL": "128, 117", "Scr": "1.3, 1.29", "GFR": "59.31, 59.44"},
+    history: "19/11/69: Ischemic stroke Rt. facial palsy, Dysarthria | 23/4/69: add gaba 300 เดิมกิน 400"
+  },
+  {
+    id: "8",
+    name: "พภ.บุญเลิศ ศรีวิชา",
+    hn: "110351",
+    age: 56,
+    type: "IMC",
+    status: "Active",
+    diagnoses: ["Pathologic fracture L2 from spondylodiscitis", "epidural abscess with incomplate cord compression T11-L2", "Hypertension", "Colonic diverticulosis", "SVT"],
+    medications: ["Gabapentin (300) 1 tab po hs", "Vitamin B co 1x2 po pc", "Amitriptyline (25) 1x1 po hs", "Tramol (50) 1x2 po pc", "amlodipine(10) 1x1 po pc"],
+    labs: {"FBS": "92", "Cholesterol": "165", "Triglyceride": "212", "HDL": "39", "LDL": "101", "Scr": "0.99", "GFR": "84.79"},
+    history: "28/5/69: จัดยากินเอง แต่ไม่กินยา amlodipine หมอที่รพ.สงฆ์ไม่ให้กิน Off amlodipine Add losartan 50"
+  },
+  {
+    id: "9",
+    name: "พภ. อุดม อยู่ต้น",
+    hn: "37034",
+    age: 89,
+    type: "ไม่ระบุ",
+    status: "Death",
+    diagnoses: ["Enalapril(5) 1x2 po pc", "Metformin(500) 1x2 po pc", "Amlodipine(10) 1x1  po pc"],
+    medications: ["Enalapril(5)", "Metformin(500)", "Amlodipine(10)", "Doxazosin(2)", "Simvastatin(20)", "Vitamin B"],
+    labs: {},
+    history: "Death ที่วัด"
+  }
+];
+
+export default function App() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedPatient, setSelectedPatient] = useState(null);
+
+  const filteredPatients = patientsData.filter(patient => 
+    patient.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    patient.hn.includes(searchTerm)
+  );
+
+  return (
+    <div className="min-h-screen bg-teal-50 font-sans">
+      {/* Header */}
+      <header className="bg-teal-700 text-white shadow-md sticky top-0 z-10">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <HeartPulse className="w-8 h-8 text-teal-200" />
+            <h1 className="text-xl md:text-2xl font-bold">ระบบทะเบียนผู้ป่วย ศูนย์ชีวาภิบาล</h1>
+          </div>
+          {selectedPatient && (
+            <button 
+              onClick={() => setSelectedPatient(null)}
+              className="flex items-center text-teal-100 hover:text-white transition-colors bg-teal-800 px-3 py-2 rounded-lg"
+            >
+              <ArrowLeft className="w-5 h-5 mr-1" />
+              <span>กลับสู่หน้าหลัก</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      <main className="max-w-6xl mx-auto px-4 py-6 md:py-8">
+        {!selectedPatient ? (
+          // List View
+          <div className="space-y-6">
+            <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+              <h2 className="text-2xl font-semibold text-gray-800">รายชื่อพระภิกษุอาพาธ ({filteredPatients.length} รูป)</h2>
+              
+              {/* Search Bar */}
+              <div className="relative w-full md:w-96">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <Search className="h-5 w-5 text-gray-400" />
+                </div>
+                <input
+                  type="text"
+                  placeholder="ค้นหาชื่อ หรือ HN..."
+                  className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-teal-500 focus:border-teal-500 sm:text-sm transition duration-150 ease-in-out"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {/* Grid of Patients */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredPatients.map(patient => (
+                <div 
+                  key={patient.id}
+                  onClick={() => setSelectedPatient(patient)}
+                  className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border border-gray-100"
+                >
+                  <div className={`h-2 w-full ${patient.status === 'Death' ? 'bg-gray-400' : 'bg-teal-500'}`}></div>
+                  <div className="p-5 flex items-start space-x-4">
+                    <div className="flex-shrink-0">
+                      <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
+                        <User className="w-6 h-6 text-teal-600" />
+                      </div>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-lg font-medium text-gray-900 truncate">
+                        {patient.name}
+                      </p>
+                      <div className="mt-1 flex flex-col space-y-1 text-sm text-gray-500">
+                        <span>HN: <span className="font-medium text-gray-700">{patient.hn}</span></span>
+                        <span>อายุ: {patient.age} ปี</span>
+                        <span className="inline-flex items-center w-fit px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800 mt-1">
+                          {patient.type}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              {filteredPatients.length === 0 && (
+                <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-xl border border-dashed border-gray-300">
+                  <User className="w-12 h-12 mx-auto text-gray-300 mb-3" />
+                  <p>ไม่พบข้อมูลผู้ป่วยที่ตรงกับการค้นหา</p>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          // Detail View
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            {/* Header section of detail */}
+            <div className={`p-6 text-white flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6 ${selectedPatient.status === 'Death' ? 'bg-gray-600' : 'bg-teal-600'}`}>
+              <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center text-teal-600 shadow-inner flex-shrink-0">
+                <User className="w-12 h-12" />
+              </div>
+              <div className="text-center md:text-left flex-1">
+                <h2 className="text-2xl md:text-3xl font-bold">{selectedPatient.name}</h2>
+                <div className="mt-2 flex flex-wrap justify-center md:justify-start gap-3 md:gap-6 text-teal-50">
+                  <span className="flex items-center"><Activity className="w-4 h-4 mr-1" /> HN: {selectedPatient.hn}</span>
+                  <span className="flex items-center"><User className="w-4 h-4 mr-1" /> อายุ: {selectedPatient.age} ปี</span>
+                  <span className="flex items-center">
+                    <span className="px-2 py-1 rounded bg-white bg-opacity-20 text-xs font-semibold">
+                      {selectedPatient.type}
+                    </span>
+                  </span>
+                  {selectedPatient.status === 'Death' && (
+                    <span className="px-2 py-1 rounded bg-red-500 text-white text-xs font-semibold">
+                      เสียชีวิต
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Content section of detail */}
+            <div className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                {/* Left Column */}
+                <div className="space-y-8">
+                  {/* Problem List */}
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-800 flex items-center mb-4 border-b pb-2">
+                      <ClipboardList className="w-5 h-5 text-teal-600 mr-2" />
+                      Problem List / โรคประจำตัว
+                    </h3>
+                    <ul className="space-y-2">
+                      {selectedPatient.diagnoses.length > 0 ? selectedPatient.diagnoses.map((dx, idx) => (
+                        <li key={idx} className="flex items-start">
+                          <span className="h-2 w-2 rounded-full bg-teal-500 mt-2 mr-2 flex-shrink-0"></span>
+                          <span className="text-gray-700">{dx}</span>
+                        </li>
+                      )) : <p className="text-gray-500 italic">ไม่มีข้อมูล</p>}
+                    </ul>
+                  </div>
+
+                  {/* Medications */}
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-800 flex items-center mb-4 border-b pb-2">
+                      <Pill className="w-5 h-5 text-teal-600 mr-2" />
+                      ยาที่ใช้ประจำ
+                    </h3>
+                    <ul className="space-y-2">
+                      {selectedPatient.medications.length > 0 ? selectedPatient.medications.map((med, idx) => (
+                        <li key={idx} className="flex items-start bg-teal-50 px-3 py-2 rounded-lg border border-teal-100">
+                          <Pill className="w-4 h-4 text-teal-400 mt-0.5 mr-2 flex-shrink-0" />
+                          <span className="text-gray-700 text-sm">{med}</span>
+                        </li>
+                      )) : <p className="text-gray-500 italic">ไม่มีข้อมูล</p>}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Right Column */}
+                <div className="space-y-8">
+                  {/* Lab Results */}
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-800 flex items-center mb-4 border-b pb-2">
+                      <Droplet className="w-5 h-5 text-teal-600 mr-2" />
+                      ผล Lab / การตรวจร่างกาย
+                    </h3>
+                    {Object.keys(selectedPatient.labs).length > 0 ? (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {Object.entries(selectedPatient.labs).map(([key, value]) => (
+                          <div key={key} className="bg-gray-50 p-3 rounded-lg border border-gray-200 text-center">
+                            <p className="text-xs text-gray-500 font-semibold mb-1">{key}</p>
+                            <p className="text-sm font-bold text-teal-800 truncate" title={value}>{value}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <p className="text-gray-500 italic">ไม่มีข้อมูล Lab</p>}
+                  </div>
+
+                  {/* History & Notes */}
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-800 flex items-center mb-4 border-b pb-2">
+                      <History className="w-5 h-5 text-teal-600 mr-2" />
+                      ประวัติการรักษา / บันทึกเพิ่มเติม
+                    </h3>
+                    <div className="bg-orange-50 border border-orange-100 p-4 rounded-xl text-gray-700 text-sm whitespace-pre-wrap">
+                      {selectedPatient.history ? (
+                        <p>{selectedPatient.history.replace(/\|/g, '\n\n')}</p>
+                      ) : (
+                        <p className="text-gray-500 italic">ไม่มีบันทึกประวัติ</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
